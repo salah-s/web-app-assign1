@@ -1,21 +1,32 @@
+// Controllers/ProductsController.cs
 using Microsoft.AspNetCore.Mvc;
 using WebApplication1.Models;
+using WebApplication1.Interfaces;
 
-public class ProductsController : Controller {
-    // 1. Endpoint: List all products (GET /Products)
-    public IActionResult Index() {
-        var products = new List<Product> { new Product { Id = 1, Name = "Laptop", Price = 1000 } };
-        return View(products); 
+namespace WebApplication1.Controllers;
+
+public class ProductsController : Controller 
+{
+    private readonly IProductService _service;
+
+    // The "Manager" (Program.cs) sends the "Worker" (Service) here
+    public ProductsController(IProductService service) 
+    {
+        _service = service;
     }
 
-    // 2. Endpoint: View details (GET /Products/Details/1)
-    public IActionResult Details(int id) {
-        return Content($"Viewing product ID: {id}");
+    public IActionResult Index() 
+    {
+        var data = _service.GetAll();
+        return View(data); 
     }
 
-    // 3. Endpoint: Create form (GET /Products/Create)
-    public IActionResult Create() {
-        return View();
+    public IActionResult Details(int id) 
+    {
+        var item = _service.GetById(id);
+        return View(item); // Ensure you have a Details.cshtml!
     }
 
+    // A simple endpoint that returns text
+    public string Status() => "Product Service is Online";
 }
